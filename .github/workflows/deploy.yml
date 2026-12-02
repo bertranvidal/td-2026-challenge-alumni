@@ -1,3 +1,4 @@
+
 name: Deploy to GKE
 
 on:
@@ -15,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Authenticate with Google Cloud
         uses: google-github-actions/auth@v2
@@ -27,9 +28,15 @@ jobs:
         with:
           install_components: "gke-gcloud-auth-plugin"
 
+      - name: Connect to GKE
+        uses: google-github-actions/get-gke-credentials@v3
+        with:
+          cluster_name: ${{ vars.GKE_CLUSTER }}
+          location: ${{ vars.GKE_ZONE }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
       - name: Deploy to GKE
         run: |
-          gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE --project $GCP_PROJECT_ID
           kubectl apply -f k8s/app-config.yml
           kubectl apply -f k8s/frontend-pvc.yml
           kubectl apply -f k8s/frontend-deployment-pvc.yml
